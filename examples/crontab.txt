@@ -1,0 +1,7 @@
+# A crontab that passes `cronheron check`.
+MAILTO=ops@example.com
+CRON_TZ=UTC
+
+*/15 1-22 * * *  /usr/local/bin/healthcheck
+7 3 * * *        /usr/local/bin/backup
+23 4 * * 0       /usr/local/bin/rotate-logs

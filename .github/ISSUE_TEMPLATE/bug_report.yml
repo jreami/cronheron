@@ -1,0 +1,23 @@
+name: Bug report
+description: Something is wrong or surprising
+labels: [bug]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command or expression
+      placeholder: cronheron explain "30 2 * * *" --tz America/New_York --from 2027-03-13
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: cronheron version, Python version and operating system
+    validations:
+      required: true

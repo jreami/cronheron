@@ -1,0 +1,6 @@
+- id: cronheron
+  name: cronheron check
+  description: Lint crontabs, scheduled workflows and systemd timers.
+  entry: cronheron check
+  language: python
+  files: (^|/)(crontab|[^/]*\.(cron|crontab|timer))$|^\.github/workflows/[^/]*\.ya?ml$

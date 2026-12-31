@@ -1,0 +1,29 @@
+name: cronheron check
+description: Find DST traps, overlapping jobs and schedules that never fire.
+branding:
+  icon: clock
+  color: purple
+inputs:
+  path:
+    description: File or folder to check.
+    default: .github/workflows
+  strict:
+    description: Set to "true" to fail on warnings too.
+    default: "false"
+  args:
+    description: Extra options for "cronheron check", separated by spaces.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CHECK_PATH: ${{ inputs.path }}
+        CHECK_STRICT: ${{ inputs.strict }}
+        CHECK_ARGS: ${{ inputs.args }}
+      run: |
+        flags=(--format github)
+        if [ "$CHECK_STRICT" = "true" ]; then flags+=(--strict); fi
+        read -r -a extra <<< "$CHECK_ARGS"
+        PYTHONPATH="$GITHUB_ACTION_PATH" python3 -m cronheron check "$CHECK_PATH" \
+          "${flags[@]}" "${extra[@]}"

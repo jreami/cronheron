@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cronheron"
+dynamic = ["version"]
+description = "See when cron jobs will really run: DST traps, overlaps and a local dashboard."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "jreami" }]
+keywords = ["cron", "crontab", "dst", "scheduler", "github-actions", "kubernetes", "systemd", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Systems Administration",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/jreami/cronheron"
+Issues = "https://github.com/jreami/cronheron/issues"
+Changelog = "https://github.com/jreami/cronheron/blob/main/CHANGELOG.md"
+
+[project.scripts]
+cronheron = "cronheron.cli:main"
+
+[tool.setuptools]
+packages = ["cronheron"]
+
+[tool.setuptools.package-data]
+cronheron = ["py.typed"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cronheron.__version__" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+# UP017: datetime.UTC needs 3.11. SIM905: split strings read better for name lists.
+ignore = ["UP017", "SIM905"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["cronheron", "tests"]

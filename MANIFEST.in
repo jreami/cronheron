@@ -1,0 +1,4 @@
+include CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md action.yml .pre-commit-hooks.yaml
+recursive-include examples *
+recursive-include tests *.py
+recursive-include tools *.py
