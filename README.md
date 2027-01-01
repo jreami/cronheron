@@ -10,7 +10,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
-[![PyPI](https://img.shields.io/pypi/v/cronheron)](https://pypi.org/project/cronheron/)
+[![PyPI](https://img.shields.io/pypi/v/cronheron?label=pypi&color=blue)](https://pypi.org/project/cronheron/)
 
 **See when your cron jobs will really run, before production does.** cronheron explains
 expressions, lists upcoming runs in any timezone, and fails CI on DST traps, dates that
