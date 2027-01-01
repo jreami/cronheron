@@ -16,6 +16,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from unittest import mock
 from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -152,7 +153,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_directory(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
-            Path(folder, "a.yml").write_text(WORKFLOW, encoding="utf-8")
+            Path(folder, "a.yml").write_text(WORKFLOW, encoding="utf-8", newline="\n")
             self.assertEqual(len(parse_path(folder)[0].jobs), 2)
 
 
@@ -272,7 +273,7 @@ class CliTests(unittest.TestCase):
             path = Path(folder, "crontab")
             for text, expected in (("0 3 * * * a\n", 0), ("99 * * * * a\n", 1),
                                    ("0 0 31 2 * a\n", 1)):
-                path.write_text(text, encoding="utf-8")
+                path.write_text(text, encoding="utf-8", newline="\n")
                 code, out = invoke("check", str(path), "--json", "--from", "2027-01-01")
                 self.assertEqual(code, expected, text)
                 self.assertEqual(json.loads(out)["ok"], expected == 0)
@@ -317,7 +318,7 @@ class FeatureTests(unittest.TestCase):
     def test_agenda_command(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "crontab")
-            path.write_text("0 */6 * * * a\n0 12 * * * b\n", encoding="utf-8")
+            path.write_text("0 */6 * * * a\n0 12 * * * b\n", encoding="utf-8", newline="\n")
             code, out = invoke("agenda", str(path), "--from", "2027-01-01", "--json")
         self.assertEqual(code, 0)
         self.assertEqual(
@@ -371,10 +372,16 @@ class FeatureTests(unittest.TestCase):
     def test_github_annotations(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "crontab")
-            path.write_text("0 0 31 2 * a\n", encoding="utf-8")
+            path.write_text("0 0 31 2 * a\n", encoding="utf-8", newline="\n")
             code, out = invoke("check", str(path), str(path), "--format", "github")
         self.assertEqual(code, 1)
         self.assertEqual(out.count("::error file="), 2)
+
+    def test_missing_timezone_data(self) -> None:
+        with mock.patch("cronheron.parser.ZoneInfo", side_effect=KeyError("UTC")), mock.patch(
+            "cronheron.parser.available_timezones", return_value=set()
+        ), self.assertRaisesRegex(CronError, "pip install tzdata"):
+            load_zone("UTC")
 
     def test_stdin(self) -> None:
         done = subprocess.run(
@@ -388,7 +395,7 @@ class FeatureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "crontab")
             path.write_text('WHO=world\n0 1 * * * echo "hi $WHO"; cat%from stdin\n',
-                            encoding="utf-8")
+                            encoding="utf-8", newline="\n")
             code, out = invoke("run", "--file", str(path), "--line", "2", "--json")
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["stdout"], "hi world\nfrom stdin\n")
@@ -417,7 +424,7 @@ class ServerTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.folder = tempfile.TemporaryDirectory()
         path = Path(cls.folder.name, "crontab")
-        path.write_text("0 3 * * * a\n0 3 * * 1 b\n", encoding="utf-8")
+        path.write_text("0 3 * * * a\n0 3 * * 1 b\n", encoding="utf-8", newline="\n")
         cls.server = CronServer(port=0, file=path)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
@@ -462,7 +469,7 @@ class ServerTests(unittest.TestCase):
     def test_rare_expression_with_busy_job_is_quick(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "crontab")
-            path.write_text("* * * * * busy\n", encoding="utf-8")
+            path.write_text("* * * * * busy\n", encoding="utf-8", newline="\n")
             with CronServer(port=0, file=path) as server:
                 worker = threading.Thread(target=server.serve_forever, daemon=True)
                 worker.start()
@@ -612,7 +619,9 @@ class FormatTests(unittest.TestCase):
     def test_folder_detects_each_kind(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "a.timer").write_text("[Timer]\nOnCalendar=daily\n", encoding="utf-8")
+            (root / "a.timer").write_text(
+                "[Timer]\nOnCalendar=daily\n", encoding="utf-8", newline="\n"
+            )
             (root / "b.yaml").write_text(
                 "kind: CronJob\nspec:\n  schedule: '@daily'\n", encoding="utf-8"
             )

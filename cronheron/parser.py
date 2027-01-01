@@ -107,6 +107,8 @@ def load_zone(name: str) -> ZoneInfo:
     try:
         return ZoneInfo(name)
     except (KeyError, ValueError, OSError) as exc:
+        if not available_timezones():
+            raise CronError("no timezone data found; on Windows run: pip install tzdata") from exc
         raise CronError(f"unknown timezone: {name!r}{_suggest_zone(name)}") from exc
 
 

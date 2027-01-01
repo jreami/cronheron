@@ -168,6 +168,10 @@ class Handler(BaseHTTPRequestHandler):
             self._json(HTTPStatus.LENGTH_REQUIRED, {"error": "Content-Length required"})
             return
         if int(length) > MAX_BODY:
+            # Read and discard it first: replying mid-upload resets the connection on macOS.
+            remaining = int(length)
+            while remaining and (chunk := self.rfile.read(min(remaining, 65536))):
+                remaining -= len(chunk)
             self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "text is too large"})
             return
         try:

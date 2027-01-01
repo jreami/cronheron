@@ -163,7 +163,7 @@ With `--strict`, warnings fail the check too.
 
 ```yaml
 - repo: https://github.com/jreami/cronheron
-  rev: v0.1.0
+  rev: v0.1.1
   hooks:
     - id: cronheron
 ```
@@ -172,7 +172,7 @@ With `--strict`, warnings fail the check too.
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: jreami/cronheron@v0.1.0
+- uses: jreami/cronheron@v0.1.1
   with:
     path: .github/workflows   # the default
     strict: "true"            # optional

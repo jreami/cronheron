@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Windows: piping output into a command that exits early no longer prints a traceback.
+- Missing timezone data now says how to install it.
+- Oversized pasted text gets an error message instead of a dropped connection on macOS.
+- Tests run on Windows and macOS as well as Linux.
+
 ## 0.1.0
 
 First release.

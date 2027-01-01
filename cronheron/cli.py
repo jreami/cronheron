@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import errno
 import io
 import json
 import os
@@ -422,7 +423,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         code = int(args.handler(args))
         sys.stdout.flush()
         return code
-    except BrokenPipeError:  # e.g. piped into `head`
+    except OSError as exc:
+        # The reader went away, e.g. piped into `head`. Windows reports this as EINVAL.
+        windows_pipe = sys.platform == "win32" and exc.errno == errno.EINVAL
+        if not (isinstance(exc, BrokenPipeError) or windows_pipe):
+            raise
         devnull = os.open(os.devnull, os.O_WRONLY)
         os.dup2(devnull, sys.stdout.fileno())
         return EXIT_OK
